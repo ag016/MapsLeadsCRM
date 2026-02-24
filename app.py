@@ -44,7 +44,15 @@ def generate_wa_link(phone, owner_name, clinic_name):
     else:
         greeting = f"Hi"
         
-    msg = f"{greeting} — Vishrut from Thought Bistro here.\n\nPremium clinics have their ads placed in partnership with our channel to access a shared HNI/UHNI customer data pool and avoid low-intent, non-decision-ready inquiries that drain time and front-desk bandwidth.\n\nWe back this with a 7-day 100% money-back guarantee if lead quality doesn’t improve.\n\nOpen to a quick 5-min call?"
+    msg = f"""{greeting} — Vishrut from Thought Bistro here.
+
+Many premium clinics either get no meaningful patient inquiries from ads, or spend time filtering through low-intent leads that don’t convert.
+
+For clinics where this is a good fit, we let them place ads in partnership with our channel, giving access to a shared HNI/UHNI customer data pool. Based on your practice, this felt relevant to reach out.
+
+We offer a 7-day 100% money-back guarantee if lead quality doesn’t improve.
+
+Open to a quick 5-min call?"""
     
     encoded_msg = urllib.parse.quote(msg)
     return f"https://api.whatsapp.com/send?phone={clean_phone}&text={encoded_msg}"
@@ -316,44 +324,40 @@ if script_col:
     with script_col:
         scripts_container = st.container(height=700)
         with scripts_container:
-            st.markdown("### 📞 Cold Call Script")
-        
+            st.markdown("### 📞 Cold Call: DOCTOR")
+            
             st.markdown("**🔹 Opening**")
-            st.info("**Rep**: Hey this is {Name}. We are a data company who helps clinics increase the quality of patients that come from instagram ads.")
-            st.info("**Rep**: Do you run ads?")
-            st.caption("**Prospect**: Yes / No")
-
-            st.markdown("**🔹 Qualification**")
-            st.info("**Rep**: How are they going?")
-            st.caption("**Prospect**: Okayish / Not good")
-            st.info("**Rep**: How would you describe the quality of patients coming in from those ads?")
-            st.caption("**Prospect**: It's okay, could be better")
-
-            st.markdown("**🔹 Ideal Customer**")
-            st.info("**Rep**: If you could choose, what kind of customer would you want more of from your ads?")
-            st.caption("**Prospect**: (Explains)")
-            st.info("**Rep**: If I say your client would be an HNI looking for better health, would I be wrong?")
-            st.caption("**Prospect**: No / About right")
-
-            st.markdown("**🔹 Problem + Curiosity**")
-            st.info("**Rep**: That's exactly where most clinics struggle. Meta is great at finding clicks, but it takes a long time to learn who your ideal patient really is. This is where a lot of budget gets wasted.")
-            st.info("**Rep**: Would you like to know how we can improve that?")
-            st.caption("**Prospect**: Sure")
-
-            st.markdown("**🔹 Value Proposition**")
-            st.success("**Rep**: By running ads in partnership with us, your ads start reaching people who already look like your best customers.")
-            st.success("**Rep**: It's very simple, only takes a few clicks. I'll send you videos on how your team can easily implement it.")
-
-            st.markdown("**🛡️ Objection Handling**")
+            st.info("**You:** Hi Dr. ___, this is Vishrut from Thought Bistro.\n\nI’m calling because, based on your practice and how you’re positioned, this is something that usually works well for clinics like yours. Just wanted to check — is now a bad time to talk?")
             
-            st.markdown("**🚫 How can you be sure?**")
-            st.info("**Rep**: Great question. What we do is help the platform learn faster by running ads in partnership with businesses targeting the same type of customers. All of their ads train the account while benefiting from already collected data, and it keeps getting better over time.")
+            st.warning("**If yes / they have a minute:**")
+            st.info("**You:** Thanks — I’ll be quick.\n\nMany premium clinics tell us they either get no meaningful patient inquiries from ads, or end up filtering through poorly qualified leads that drain front-desk time without converting.")
             
-            st.markdown("**🚫 I'm not sure / Free Trial**")
-            st.info("**Rep**: That's completely understandable. That's why I'll give you a **7-day free trial** for the data partnership.\n\nTake an existing ad and run it in partnership for 7 days — the cost of click should decrease and the quality of lead should increase.\n\nIf it does, continue. If not, cancel. What do you have to lose?")
+            st.markdown("**🔹 The Pitch**")
+            st.success("**You:** When it’s a good fit, we work with a small number of clinics and let them connect their ads to our channel, so they benefit from shared data across similar premium clinics and attract higher-intent, HNI patients.")
+            
+            st.caption("*(Pause)*")
+            
+            st.markdown("**🔹 Call to Action**")
+            st.info("**You:** If this sounds relevant, we usually start with a short 5-minute call just to see if there’s a fit at all. Would it be okay to schedule that?")
 
-            st.markdown("**🚫 Do you also make ads?**")
-            st.info("**Rep**: Yes, we do — but let's get started one step at a time. We will be doing lots of business together.")
+            st.markdown("---")
+            
+            st.markdown("### 🛡️ Cold Call: GATEKEEPER")
+            
+            st.markdown("**🔹 Opening**")
+            st.info("**You:** Hi — this is Vishrut from Thought Bistro.\n\nI’m calling regarding a lead quality issue related to Dr. ___’s ads. Could you help me with the best way to reach them?")
+
+            st.warning("**If asked what it’s about:**")
+            st.info("**You:** We help premium clinics reduce poorly qualified ad inquiries by connecting their ads to a partner channel that brings in more serious patients.")
+
+            st.warning("**If doctor is busy:**")
+            st.info("**You:** Of course — I expected that. Is there a better time, or would it make sense to schedule a short 5-minute call later this week?")
+
+            st.warning("**If asked whether we’re an ad agency:**")
+            st.info("**You:** No — we’re not an agency. Clinics usually already have one. We just act as the partner channel their ads connect to.")
+
+            st.warning("**If blocked:**")
+            st.info("**You:** Got it — thanks for letting me know. If this becomes relevant later, what’s the best way to reconnect?")
 
             st.markdown("---")
             st.markdown("### 💬 WhatsApp Messages")
