@@ -22,9 +22,9 @@ def find_businesses(location, radius, search_queries):
     results = []
     
     with sync_playwright() as p:
-        # browser = p.chromium.launch(headless=True) # Headless for production
+        # browser = p.chromium.launch(headless=False) # Headless for production
         # Use headless=False for debugging if needed, but standard is True
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=False)
         context = browser.new_context(
             user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
         )
@@ -240,9 +240,9 @@ def find_businesses(location, radius, search_queries):
     results = []
     
     with sync_playwright() as p:
-        # browser = p.chromium.launch(headless=True) # Headless for production
+        # browser = p.chromium.launch(headless=False) # Headless for production
         # Use headless=False for debugging if needed, but standard is True
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=False)
         context = browser.new_context(
             user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
         )
@@ -286,19 +286,33 @@ def find_businesses(location, radius, search_queries):
                 search_center_coords = parse_coords_from_url(page.url)
                 print(f"Search Center Coords: {search_center_coords}")
 
-                # Scroll to load more results
+                # ---------------------------------------------------------
+                # NEW STRATEGY: Improve Scrolling & Handle Distance Safely
+                # ---------------------------------------------------------
+                # Scroll repeatedly using wheel and waiting for new items
                 feed_selector = 'div[role="feed"]'
-                # Scroll more times to load > 20 results
-                for _ in range(10):
-                    page.hover(feed_selector)
-                    page.mouse.wheel(0, 5000)
-                    time.sleep(1) # Faster scroll
+                page.hover(feed_selector)
                 
-                # Get the result links/cards
-                # Subagent found 'a.hfpxzc' is the class for result links
-                elements = page.query_selector_all('a.hfpxzc')
+                previous_count = 0
+                retries = 0
                 
-                # Fallback
+                while retries < 5:
+                    page.mouse.wheel(0, 10000)
+                    time.sleep(2)
+                    
+                    elements = page.query_selector_all('a.hfpxzc')
+                    current_count = len(elements)
+                    
+                    if current_count == previous_count:
+                        retries += 1
+                    else:
+                        retries = 0
+                        previous_count = current_count
+                        
+                    if current_count >= 120: # Cap to prevent infinite scrolling
+                        break
+                        
+                # Fallback if no specific links found
                 if not elements:
                     elements = page.query_selector_all(f'{feed_selector} div > a')
                 
@@ -318,13 +332,7 @@ def find_businesses(location, radius, search_queries):
                         f.write(f"URL Center (Before): {search_center_coords}\n")
                 except: pass
 
-                # ---------------------------------------------------------
-                # NEW STRATEGY: Calculate Center from Results (Centroid)
-                # ---------------------------------------------------------
-                # Google Maps URL often keeps the user's location if the search "fly to" animation hasn't finished
-                # or if the URL parameters lag. 
-                # Instead, we will extract coords from ALL results, find the median/centroid, and use THAT as the center.
-                
+                # Calculate Center from Results (Centroid) as URL center can lag
                 valid_coords = []
                 for link in clean_links:
                     c = parse_coords_from_url(link)
@@ -332,9 +340,6 @@ def find_businesses(location, radius, search_queries):
                         valid_coords.append(c)
                 
                 if valid_coords:
-                    # avg_lat = sum(c[0] for c in valid_coords) / len(valid_coords)
-                    # avg_lng = sum(c[1] for c in valid_coords) / len(valid_coords)
-                    # Use median to be robust against outliers? Average is fine for small clusters.
                     import statistics
                     avg_lat = statistics.mean([c[0] for c in valid_coords])
                     avg_lng = statistics.mean([c[1] for c in valid_coords])
@@ -346,6 +351,9 @@ def find_businesses(location, radius, search_queries):
                 # Filter by distance using Effective Center
                 filtered_links = []
                 
+                # Apply a safe buffer (e.g. +30%) because Google clusters results and true center varies map-to-map
+                safe_radius = radius * 1.3 
+                
                 for link in clean_links:
                     link_coords = parse_coords_from_url(link)
                     
@@ -354,7 +362,7 @@ def find_businesses(location, radius, search_queries):
                     
                     if effective_center and link_coords:
                         dist = haversine_distance(effective_center, link_coords)
-                        if dist > radius:
+                        if dist > safe_radius:
                             keep = False
                     
                     try:
@@ -365,7 +373,12 @@ def find_businesses(location, radius, search_queries):
                     if keep:
                         filtered_links.append(link)
 
-                print(f"Filtered to {len(filtered_links)} results within {radius}m")
+                # If distance filter accidentally removed almost everything, fallback to returning all clean links
+                if len(filtered_links) <= 2 and len(clean_links) > 2:
+                    print(f"Warning: strict distance radius removed too many results. Falling back to all {len(clean_links)} found.")
+                    filtered_links = clean_links
+                    
+                print(f"Filtered to {len(filtered_links)} results resolving within radius")
                 
                 limit = 50 
                 urls = filtered_links[:limit]
